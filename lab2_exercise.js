@@ -86,7 +86,8 @@ async function processFile(filepath) {
 
     // BUG #2: Race condition - what if multiple calls run in parallel?
     const currentTotal = stats.totalRows;
-    await new Promise(resolve => setTimeout(resolve, 10)); // simulate async work
+    await fsp.appendFile(path.join(DATA_DIR, 'pipeline.log'),
+        `Processed ${path.basename(filepath)}: ${rows.length} rows\n`);
     stats.totalRows = currentTotal + rows.length;
     stats.filesProcessed++;
 }
