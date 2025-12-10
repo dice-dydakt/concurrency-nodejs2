@@ -2,23 +2,17 @@
 // Node.js LAB 2: Debugging Async Bugs
 // ============================================
 //
-// 1. Run: node lab2_pipeline_concise.js
+// 1. Run: node lab2_exercise.js
 // 2. Observe the wrong results
 // 3. Run: npm test to see which tests fail
 // 4. Fix the bugs and make all tests pass
+// 5. Measure execution time 
+// 6. Once all tests pass, add processing files in parallel
+// 7. Measure execution time again; how they changed?
 //
 // LEARNING OBJECTIVES:
-// - Debug async code that "looks correct"
+// - Debug async code that looks correct
 // - Understand race conditions in JavaScript
-// - Learn why streams need special handling
-//
-// HINTS (only if stuck):
-// - Bug 1: When does the stream parsing actually complete?
-// - Bug 2: What happens if multiple calls read totalRows simultaneously?
-//
-// BONUS CHALLENGE:
-// - The pipeline processes files sequentially. Can you make it fully async?
-// - Process each file as soon as it downloads (don't wait for all downloads)
 //
 // ============================================
 
@@ -84,7 +78,8 @@ async function processFile(filepath) {
         console.log(`  Parsed ${path.basename(filepath)}: ${rows.length} rows`);
     });
 
-    // BUG #2: Race condition - what if multiple calls run in parallel?
+    // BUG #2: Race condition here - why?
+    // What if multiple calls to processFile run in parallel?
     const currentTotal = stats.totalRows;
     await fsp.appendFile(path.join(DATA_DIR, 'pipeline.log'),
         `Processed ${path.basename(filepath)}: ${rows.length} rows\n`);
@@ -96,7 +91,7 @@ async function processFile(filepath) {
 // Main pipeline - processes files sequentially
 // --------------------------------------------
 async function runPipeline() {
-    console.log('Starting pipeline...\n');
+   console.log('Starting pipeline...\n');
     stats = { totalRows: 0, filesProcessed: 0 };
 
     await fsp.mkdir(DATA_DIR, { recursive: true });
